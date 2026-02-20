@@ -8,7 +8,7 @@ const WORLD_BOUNDS = [
   [90, 180],
 ];
 
-export default function MufOverlay({ url, opacity }) {
+export default function MufOverlay({ url, opacity, pane }) {
   return (
     <ImageOverlay
       url={url}
@@ -16,6 +16,7 @@ export default function MufOverlay({ url, opacity }) {
       opacity={opacity}
       className="muf-overlay"
       interactive={false}
+      pane={pane}
     />
   );
 }
@@ -23,8 +24,10 @@ export default function MufOverlay({ url, opacity }) {
 MufOverlay.propTypes = {
   url: PropTypes.string.isRequired,
   opacity: PropTypes.number,
+  pane: PropTypes.string,
 };
 
 MufOverlay.defaultProps = {
   opacity: 0.6,
+  pane: undefined,
 };

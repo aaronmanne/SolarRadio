@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, useCallback } from 'react';
-import { MapContainer, TileLayer, Marker, Polyline, Tooltip, CircleMarker } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Polyline, Tooltip, CircleMarker, Pane, LayerGroup, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import './index.css';
 import L from 'leaflet';
@@ -10,6 +10,7 @@ import GreylineLayer from './components/GreylineLayer';
 import MufOverlay from './components/MufOverlay';
 import OverlayControls from './components/OverlayControls';
 import PskOverlay from './components/PskOverlay';
+import MapControls from './components/MapControls';
 
 const sourceIcon = new L.Icon({
   iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
@@ -44,6 +45,8 @@ function App() {
   const [pskCallsign, setPskCallsign] = useState('');
   const [pskLoading, setPskLoading] = useState(false);
   const [pskError, setPskError] = useState('');
+  const [rbnReporters, setRbnReporters] = useState([]);
+  const [rbnMessage, setRbnMessage] = useState('');
 
   useEffect(() => {
     axios.get('/api/beacons').then((res) => setBeacons(res.data.beacons));
@@ -52,6 +55,29 @@ function App() {
     socket.on('beacon:active', onActive);
     return () => socket.off('beacon:active', onActive);
   }, []);
+
+  useEffect(() => {
+    async function fetchRbn() {
+      if (!activeBeacon?.beacon?.call) {
+        setRbnReporters([]);
+        setRbnMessage('');
+        return;
+      }
+      try {
+        const res = await axios.get('/api/rbn/active', { params: { call: activeBeacon.beacon.call } });
+        setRbnReporters(res.data.reporters || []);
+        setRbnMessage(res.data.message || '');
+      } catch (err) {
+        if (err?.response?.status === 503) {
+          setRbnReporters([]);
+          setRbnMessage('RBN not configured');
+        }
+      }
+    }
+    fetchRbn();
+    const id = setInterval(fetchRbn, 1000 * 60 * 5);
+    return () => clearInterval(id);
+  }, [activeBeacon?.beacon?.call]);
 
   useEffect(() => {
     if (!showPsk) return undefined;
@@ -144,6 +170,21 @@ function App() {
     }
   };
 
+  const ClickHandler = () => {
+    useMapEvents({ click: handleMapClick });
+    return null;
+  };
+
+  const reporterPolylines = useMemo(() => {
+    if (!activeBeacon?.beacon || !rbnReporters.length) return [];
+    return rbnReporters
+      .filter((r) => !Number.isNaN(r.lat) && !Number.isNaN(r.lon))
+      .map((r) => [
+        [activeBeacon.beacon.lat, activeBeacon.beacon.lng],
+        [r.lat, r.lon],
+      ]);
+  }, [activeBeacon, rbnReporters]);
+
   return (
     <div className="app-shell">
       <div className="top-bar">
@@ -170,10 +211,8 @@ function App() {
             worldCopyJump
             zoomControl={false}
             scrollWheelZoom={false}
-            whenCreated={(map) => {
-              map.on('click', handleMapClick);
-            }}
           >
+            <ClickHandler />
             <TileLayer
               attribution='&copy; <a href="http://osm.org/copyright">OSM</a>'
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -189,14 +228,17 @@ function App() {
               </Marker>
             )}
             {path && <Polyline positions={path} color="#5ad0ff" />}
-            {showGreyline && <GreylineLayer />}
-            {showMuf && (
-              <MufOverlay
-                url={`https://prop.kc2g.com/renders/current/mufd-normal-now.svg`}
-                opacity={mufOpacity}
-              />
-            )}
-            {showPsk && <PskOverlay data={pskData} isReception={pskScope === 'reception'} />}
+            <Pane name="overlay-pane" className="overlay-pane" style={{ pointerEvents: 'none' }}>
+              {showGreyline && <GreylineLayer />}
+              {showMuf && (
+                <MufOverlay
+                  url={`/api/kc2g/muf.svg`}
+                  opacity={mufOpacity}
+                  pane="overlay-pane"
+                />
+              )}
+              {showPsk && <PskOverlay data={pskData} isReception={pskScope === 'reception'} />}
+            </Pane>
             {beacons.map((b, idx) => {
               const isActive = activeBeacon?.index === idx;
               return (
@@ -204,6 +246,7 @@ function App() {
                   key={b.call}
                   center={[b.lat, b.lng]}
                   radius={isActive ? 10 : 6}
+                  className={isActive ? 'active-beacon-marker' : ''}
                   pathOptions={{
                     color: isActive ? '#5ad0ff' : '#8aa8c5',
                     fillColor: isActive ? '#5ad0ff' : '#2b3b56',
@@ -224,7 +267,15 @@ function App() {
                 </CircleMarker>
               );
             })}
+            {reporterPolylines.length > 0 && (
+              <LayerGroup pane="shadowPane">
+                {reporterPolylines.map((line, i) => (
+                  <Polyline key={`rbn-${i}`} positions={line} color="#5ad0ff" weight={2} opacity={0.7} dashArray="4 4" />
+                ))}
+              </LayerGroup>
+            )}
           </MapContainer>
+          <MapControls defaultCenter={[20, 0]} defaultZoom={2} />
         </div>
         <aside className="panel">
           <OverlayControls
@@ -310,33 +361,23 @@ function App() {
 
           <div className="panel-section">
             <div className="section-header">
-              <span>Beacons (NCDXF)</span>
-              {activeBeacon && (
-                <span className="pill">
-                  Active: {beacons[activeBeacon.index]?.call} · {activeBeacon.band} ({activeBeacon.frequencyKHz} kHz)
-                </span>
-              )}
+              <span>Active beacon</span>
             </div>
-            <div className="beacon-list">
-              {beacons.map((b, idx) => {
-                const isActive = activeBeacon?.index === idx;
-                return (
-                  <div className={`beacon-item ${isActive ? 'active' : ''}`} key={b.call}>
-                    <div>
-                      <strong>{b.call}</strong>
-                      <div style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>{b.locator}</div>
-                    </div>
-                    <div style={{ textAlign: 'right', color: 'var(--muted)', fontSize: '0.9rem' }}>
-                      <div>{b.power} W</div>
-                      <div>{b.frequencies.join(', ')} kHz</div>
-                      {isActive && activeBeacon?.band && (
-                        <div style={{ color: '#5ad0ff' }}>{activeBeacon.band} · {activeBeacon.frequencyKHz} kHz</div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            {activeBeacon ? (
+              <div className="active-beacon-card">
+                <div>
+                  <strong>{beacons[activeBeacon.index]?.call}</strong>
+                  <div className="muted">{beacons[activeBeacon.index]?.locator}</div>
+                </div>
+                <div className="muted" style={{ textAlign: 'right' }}>
+                  <div>{beacons[activeBeacon.index]?.power} W</div>
+                  <div>{activeBeacon.band} · {activeBeacon.frequencyKHz} kHz</div>
+                </div>
+                {rbnMessage && <div className="pill" style={{ marginTop: 8 }}>{rbnMessage}</div>}
+              </div>
+            ) : (
+              <div className="pill">Waiting for beacon data…</div>
+            )}
           </div>
         </aside>
       </div>

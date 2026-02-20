@@ -111,6 +111,41 @@ input, button {
   position: relative;
 }
 
+.map-controls {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 1000;
+}
+
+.map-controls button {
+  width: 44px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: background 0.15s ease, transform 0.08s ease;
+}
+
+.map-controls button:hover {
+  background: var(--panel-strong);
+}
+
+.map-controls button:active {
+  transform: translateY(1px);
+}
+
+.map-controls button.disabled {
+  opacity: 0.6;
+}
+
 .map {
   height: 100%;
   width: 100%;
@@ -312,6 +347,32 @@ input, button {
 
 .muf-overlay {
   pointer-events: none;
+}
+
+.overlay-pane {
+  pointer-events: none;
+}
+
+.active-beacon-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow: var(--shadow);
+}
+
+.active-beacon-marker path {
+  animation: pulse 1.2s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.25); opacity: 0.6; }
+  100% { transform: scale(1); opacity: 0.9; }
 }
 
 .greyline-tooltip .leaflet-tooltip {

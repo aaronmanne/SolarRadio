@@ -7,6 +7,8 @@ import beaconsRouter from './routes/beacons.js';
 import callsignRouter from './routes/callsign.js';
 import propagationRouter from './routes/propagation.js';
 import pskReporterRouter from './routes/pskreporter.js';
+import kc2gRouter from './routes/kc2g.js';
+import rbnRouter from './routes/rbn.js';
 import { initSocket } from './socket.js';
 
 dotenv.config();
@@ -35,6 +37,8 @@ app.use('/api/beacons', beaconsRouter);
 app.use('/api/callsign', callsignRouter);
 app.use('/api/propagation', propagationRouter);
 app.use('/api/pskreporter', pskReporterRouter);
+app.use('/api/kc2g', kc2gRouter);
+app.use('/api/rbn', rbnRouter);
 
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok' });
