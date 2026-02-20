@@ -148,6 +148,19 @@ input, button {
   font-size: 0.95rem;
 }
 
+.legend {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.legend-swatch {
+  width: 18px;
+  height: 10px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+
 .control-row label {
   color: var(--muted);
 }

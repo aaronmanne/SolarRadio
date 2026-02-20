@@ -1,4 +1,5 @@
 import PropTypes from 'prop-types';
+import PskOverlayControls from './PskOverlayControls';
 
 const bands = ['160', '80', '60', '40', '30', '20', '17', '15', '12', '10'];
 
@@ -11,6 +12,18 @@ export default function OverlayControls({
   onToggleMuf,
   mufOpacity,
   onMufOpacityChange,
+  psk,
+  onTogglePsk,
+  pskMode,
+  onPskModeChange,
+  pskBand,
+  onPskBandChange,
+  pskWindow,
+  onPskWindowChange,
+  pskScope,
+  onPskScopeChange,
+  pskCallsign,
+  onPskCallsignChange,
 }) {
   return (
     <div className="overlay-card">
@@ -66,6 +79,20 @@ export default function OverlayControls({
           <span className="pill small">{Math.round(mufOpacity * 100)}%</span>
         </div>
       </div>
+      <PskOverlayControls
+        enabled={psk}
+        onToggle={onTogglePsk}
+        mode={pskMode}
+        onModeChange={onPskModeChange}
+        band={pskBand}
+        onBandChange={onPskBandChange}
+        windowMinutes={pskWindow}
+        onWindowChange={onPskWindowChange}
+        scope={pskScope}
+        onScopeChange={onPskScopeChange}
+        callsign={pskCallsign}
+        onCallsignChange={onPskCallsignChange}
+      />
     </div>
   );
 }
@@ -79,4 +106,16 @@ OverlayControls.propTypes = {
   onToggleMuf: PropTypes.func.isRequired,
   mufOpacity: PropTypes.number.isRequired,
   onMufOpacityChange: PropTypes.func.isRequired,
+  psk: PropTypes.bool.isRequired,
+  onTogglePsk: PropTypes.func.isRequired,
+  pskMode: PropTypes.string.isRequired,
+  onPskModeChange: PropTypes.func.isRequired,
+  pskBand: PropTypes.string.isRequired,
+  onPskBandChange: PropTypes.func.isRequired,
+  pskWindow: PropTypes.number.isRequired,
+  onPskWindowChange: PropTypes.func.isRequired,
+  pskScope: PropTypes.string.isRequired,
+  onPskScopeChange: PropTypes.func.isRequired,
+  pskCallsign: PropTypes.string.isRequired,
+  onPskCallsignChange: PropTypes.func.isRequired,
 };

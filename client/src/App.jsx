@@ -9,6 +9,7 @@ import { haversine, greatCircle } from './utils/geo';
 import GreylineLayer from './components/GreylineLayer';
 import MufOverlay from './components/MufOverlay';
 import OverlayControls from './components/OverlayControls';
+import PskOverlay from './components/PskOverlay';
 
 const sourceIcon = new L.Icon({
   iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
@@ -34,6 +35,15 @@ function App() {
   const [showGreyline, setShowGreyline] = useState(true);
   const [showMuf, setShowMuf] = useState(true);
   const [mufOpacity, setMufOpacity] = useState(0.55);
+  const [showPsk, setShowPsk] = useState(false);
+  const [pskData, setPskData] = useState([]);
+  const [pskMode, setPskMode] = useState('ALL');
+  const [pskBand, setPskBand] = useState('20m');
+  const [pskWindow, setPskWindow] = useState(30);
+  const [pskScope, setPskScope] = useState('global');
+  const [pskCallsign, setPskCallsign] = useState('');
+  const [pskLoading, setPskLoading] = useState(false);
+  const [pskError, setPskError] = useState('');
 
   useEffect(() => {
     axios.get('/api/beacons').then((res) => setBeacons(res.data.beacons));
@@ -42,6 +52,46 @@ function App() {
     socket.on('beacon:active', onActive);
     return () => socket.off('beacon:active', onActive);
   }, []);
+
+  useEffect(() => {
+    if (!showPsk) return undefined;
+    let cancelled = false;
+    async function loadPsk() {
+      setPskLoading(true);
+      setPskError('');
+      try {
+        const endpoint = pskScope === 'reception' ? '/api/pskreporter/reception' : '/api/pskreporter/heatmap';
+        const params = {
+          band: pskBand,
+          mode: pskMode,
+          window: pskWindow,
+        };
+        if (pskScope === 'reception') {
+          if (!pskCallsign) {
+            setPskError('Enter callsign for reception view');
+            setPskData([]);
+            setPskLoading(false);
+            return;
+          }
+          params.callsign = pskCallsign;
+        } else {
+          params.scope = 'global';
+        }
+        const res = await axios.get(endpoint, { params });
+        if (!cancelled) setPskData(res.data.points || []);
+      } catch {
+        if (!cancelled) setPskError('Failed to load PSKReporter');
+      } finally {
+        if (!cancelled) setPskLoading(false);
+      }
+    }
+    loadPsk();
+    const id = setInterval(loadPsk, 1000 * 60 * 3);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+    };
+  }, [showPsk, pskBand, pskMode, pskWindow, pskScope, pskCallsign]);
 
   const handleMapClick = useCallback(
     (e) => {
@@ -145,6 +195,7 @@ function App() {
                 opacity={mufOpacity}
               />
             )}
+            {showPsk && <PskOverlay data={pskData} isReception={pskScope === 'reception'} />}
              {beacons.map((b, idx) => {
                 const isActive = activeBeacon?.index === idx;
                 return (
@@ -184,7 +235,55 @@ function App() {
             onToggleMuf={() => setShowMuf((s) => !s)}
             mufOpacity={mufOpacity}
             onMufOpacityChange={setMufOpacity}
+            psk={showPsk}
+            onTogglePsk={() => setShowPsk((s) => !s)}
+            pskMode={pskMode}
+            onPskModeChange={setPskMode}
+            pskBand={pskBand}
+            onPskBandChange={setPskBand}
+            pskWindow={pskWindow}
+            onPskWindowChange={setPskWindow}
+            pskScope={pskScope}
+            onPskScopeChange={setPskScope}
+            pskCallsign={pskCallsign}
+            onPskCallsignChange={setPskCallsign}
           />
+          {showPsk && (
+            <div className="panel-section">
+              <div className="section-header">
+                <span>PSKReporter</span>
+                {pskLoading && <span className="pill">Loading…</span>}
+              </div>
+              {pskError && <div className="pill" style={{ color: 'var(--error)' }}>{pskError}</div>}
+              {!pskError && (
+                <div className="stat">
+                  <span>Scope</span>
+                  <strong>{pskScope === 'reception' ? 'Reception of callsign' : 'Global activity'}</strong>
+                  <span>Band</span>
+                  <strong>{pskBand}</strong>
+                  <span>Mode</span>
+                  <strong>{pskMode}</strong>
+                  <span>Window</span>
+                  <strong>{pskWindow} min</strong>
+                  {pskScope === 'reception' && (
+                    <>
+                      <span>Callsign</span>
+                      <strong>{pskCallsign || '—'}</strong>
+                    </>
+                  )}
+                  <span>Points</span>
+                  <strong>{pskData.length}</strong>
+                  <span>Legend</span>
+                  <div className="legend">
+                    {[ '#20304d', '#2f5f98', '#3b82f6', '#60a5fa', '#93c5fd', '#c7d2fe' ].map((c) => (
+                      <span key={c} className="legend-swatch" style={{ background: c }} />
+                    ))}
+                    <span className="muted">Low → High</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
           <div className="panel-section">
             <div className="section-header">
               <span>Path Analysis</span>

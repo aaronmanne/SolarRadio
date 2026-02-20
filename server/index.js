@@ -6,6 +6,7 @@ import { Server as SocketIOServer } from 'socket.io';
 import beaconsRouter from './routes/beacons.js';
 import callsignRouter from './routes/callsign.js';
 import propagationRouter from './routes/propagation.js';
+import pskReporterRouter from './routes/pskreporter.js';
 import { initSocket } from './socket.js';
 
 dotenv.config();
@@ -33,6 +34,7 @@ app.use((req, _res, next) => {
 app.use('/api/beacons', beaconsRouter);
 app.use('/api/callsign', callsignRouter);
 app.use('/api/propagation', propagationRouter);
+app.use('/api/pskreporter', pskReporterRouter);
 
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok' });
