@@ -61,7 +61,6 @@ function App() {
   const [activeBeacon, setActiveBeacon] = useState(null);
   const [callsign, setCallsign] = useState('');
   const [propagation, setPropagation] = useState(null);
-  const [distanceKm, setDistanceKm] = useState(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -79,7 +78,6 @@ function App() {
         setSource({ lat, lng });
         setDest(null);
         setPropagation(null);
-        setDistanceKm(null);
       } else {
         setDest({ lat, lng });
       }
@@ -88,21 +86,24 @@ function App() {
   );
 
   useEffect(() => {
-    if (source && dest) {
-      const km = haversine(source.lat, source.lng, dest.lat, dest.lng);
-      setDistanceKm(km);
-      axios
-        .get('/api/propagation', {
-          params: {
-            srcLat: source.lat,
-            srcLng: source.lng,
-            dstLat: dest.lat,
-            dstLng: dest.lng,
-          },
-        })
-        .then((res) => setPropagation(res.data))
-        .catch(() => setPropagation(null));
-    }
+    if (!source || !dest) return;
+
+    axios
+      .get('/api/propagation', {
+        params: {
+          srcLat: source.lat,
+          srcLng: source.lng,
+          dstLat: dest.lat,
+          dstLng: dest.lng,
+        },
+      })
+      .then((res) => setPropagation(res.data))
+      .catch(() => setPropagation(null));
+  }, [source, dest]);
+
+  const distanceKm = useMemo(() => {
+    if (!source || !dest) return null;
+    return haversine(source.lat, source.lng, dest.lat, dest.lng);
   }, [source, dest]);
 
   const path = useMemo(() => {
@@ -116,7 +117,7 @@ function App() {
     try {
       const res = await axios.get(`/api/callsign/${encodeURIComponent(callsign.trim())}`);
       setSource({ lat: res.data.lat, lng: res.data.lon });
-    } catch (err) {
+    } catch {
       setError('Callsign not found');
     }
   };
