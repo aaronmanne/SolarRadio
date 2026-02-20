@@ -126,6 +126,109 @@ input, button {
   overflow-y: auto;
 }
 
+.overlay-card {
+  background: var(--panel-strong);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: var(--shadow);
+  margin-bottom: 8px;
+}
+
+.control-group {
+  display: grid;
+  gap: 10px;
+}
+
+.control-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.95rem;
+}
+
+.control-row label {
+  color: var(--muted);
+}
+
+.control-row select,
+.control-row input[type='range'] {
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  padding: 8px 10px;
+}
+
+.control-row .pill.small {
+  font-size: 0.8rem;
+  padding: 4px 8px;
+}
+
+.toggle-row {
+  grid-template-columns: 1fr auto;
+}
+
+.toggle-label {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #243248;
+  transition: 0.2s;
+  border-radius: 24px;
+  border: 1px solid var(--border);
+}
+
+.slider:before {
+  position: absolute;
+  content: '';
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 2.5px;
+  background-color: white;
+  transition: 0.2s;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.switch input:checked + .slider {
+  background-color: #2fb3e6;
+  box-shadow: 0 0 0 1px rgba(47, 179, 230, 0.35);
+}
+
+.switch input:checked + .slider:before {
+  transform: translateX(18px);
+}
+
 .panel-section {
   background: var(--panel-strong);
   border: 1px solid var(--border);
@@ -192,6 +295,15 @@ input, button {
   height: 100%;
   width: 100%;
   background: #0a101c;
+}
+
+.muf-overlay {
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.greyline-tooltip .leaflet-tooltip {
+  background: rgba(11, 18, 33, 0.9);
 }
 
 @media (max-width: 1024px) {
