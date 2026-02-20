@@ -34,19 +34,35 @@ For the full design specification, see **[Design.md](./Design.md)**.
 
 ## Getting Started
 
-> **Note:** The project is in the initial design phase. The steps below will be updated as implementation progresses.
-
 ```bash
-# Clone the repository
-git clone <repository-url>
-cd SolarRadio
-
-# Install dependencies (when available)
+# Install dependencies (root + client)
 npm install
 
-# Start the development server (when available)
+# Copy env template and fill HamQTH credentials
+cp .env.example .env
+
+# Start both servers (Express 3001, Vite 5173)
 npm run dev
 ```
+
+### Scripts
+
+- `npm run dev` – run Express (nodemon) and Vite concurrently
+- `npm run dev:server` – backend only (port 3001)
+- `npm run dev:client` – frontend only (port 5173, proxies /api to 3001)
+- `npm run build` – build client
+- `npm run preview` – preview built client
+
+### Environment
+
+- `PORT` – backend port (default 3001)
+- `HAMQTH_USER` / `HAMQTH_PASS` – HamQTH credentials for callsign lookup
+- `VITE_SOCKET_URL` – socket endpoint for client (default http://localhost:3001)
+
+### Tech Stack
+
+- Backend: Node.js, Express, Socket.io, LRU cache
+- Frontend: React, Vite, Leaflet, Socket.io-client
 
 ## Project Structure (Planned)
 
