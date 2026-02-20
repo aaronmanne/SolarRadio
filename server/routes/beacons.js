@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { NCDXF_BEACONS, getActiveBeacon } from '../data/beacons.js';
+import { NCDXF_BEACONS, getActiveBeaconState } from '../data/beacons.js';
 
 const router = Router();
 
@@ -8,7 +8,7 @@ router.get('/', (_req, res) => {
 });
 
 router.get('/active', (req, res) => {
-  const active = getActiveBeacon();
+  const active = getActiveBeaconState();
   if (req.io) {
     req.io.emit('beacon:active', active);
   }

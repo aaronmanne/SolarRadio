@@ -18,11 +18,6 @@ const destIcon = new L.Icon({
   iconAnchor: [12, 41],
 });
 
-const beaconIcon = new L.Icon({
-  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-  iconSize: [18, 30],
-  iconAnchor: [9, 30],
-});
 
 function haversine(lat1, lon1, lat2, lon2) {
   const R = 6371;
@@ -170,11 +165,11 @@ function App() {
               </Marker>
             )}
             {path && <Polyline positions={path} color="#5ad0ff" />}
-            {beacons.map((b, idx) => {
-              const isActive = activeBeacon?.index === idx;
-              return (
-                <CircleMarker
-                  key={b.call}
+             {beacons.map((b, idx) => {
+               const isActive = activeBeacon?.index === idx;
+               return (
+                 <CircleMarker
+                   key={b.call}
                   center={[b.lat, b.lng]}
                   radius={isActive ? 10 : 6}
                   pathOptions={{
@@ -183,18 +178,20 @@ function App() {
                     fillOpacity: isActive ? 0.8 : 0.6,
                   }}
                 >
-                  <Tooltip>
-                    <div>
-                      <strong>{b.call}</strong>
-                      <div>{b.locator}</div>
-                      <div>{b.power}W</div>
-                      <div>{b.frequencies.join(', ')} kHz</div>
-                      {isActive && <div style={{ color: '#5ad0ff' }}>Active</div>}
-                    </div>
-                  </Tooltip>
-                </CircleMarker>
-              );
-            })}
+                   <Tooltip>
+                     <div>
+                       <strong>{b.call}</strong>
+                       <div>{b.locator}</div>
+                       <div>{b.power}W</div>
+                       <div>{b.frequencies.join(', ')} kHz</div>
+                       {isActive && activeBeacon?.band && (
+                         <div style={{ color: '#5ad0ff' }}>Active on {activeBeacon.band} ({activeBeacon.frequencyKHz} kHz)</div>
+                       )}
+                     </div>
+                   </Tooltip>
+                 </CircleMarker>
+               );
+             })}
           </MapContainer>
         </div>
         <aside className="panel">
@@ -224,21 +221,31 @@ function App() {
           <div className="panel-section">
             <div className="section-header">
               <span>Beacons (NCDXF)</span>
-              {activeBeacon && <span className="pill">Active: {beacons[activeBeacon.index]?.call}</span>}
+              {activeBeacon && (
+                <span className="pill">
+                  Active: {beacons[activeBeacon.index]?.call} · {activeBeacon.band} ({activeBeacon.frequencyKHz} kHz)
+                </span>
+              )}
             </div>
             <div className="beacon-list">
-              {beacons.map((b, idx) => (
-                <div className={`beacon-item ${activeBeacon?.index === idx ? 'active' : ''}`} key={b.call}>
-                  <div>
-                    <strong>{b.call}</strong>
-                    <div style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>{b.locator}</div>
+              {beacons.map((b, idx) => {
+                const isActive = activeBeacon?.index === idx;
+                return (
+                  <div className={`beacon-item ${isActive ? 'active' : ''}`} key={b.call}>
+                    <div>
+                      <strong>{b.call}</strong>
+                      <div style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>{b.locator}</div>
+                    </div>
+                    <div style={{ textAlign: 'right', color: 'var(--muted)', fontSize: '0.9rem' }}>
+                      <div>{b.power} W</div>
+                      <div>{b.frequencies.join(', ')} kHz</div>
+                      {isActive && activeBeacon?.band && (
+                        <div style={{ color: '#5ad0ff' }}>{activeBeacon.band} · {activeBeacon.frequencyKHz} kHz</div>
+                      )}
+                    </div>
                   </div>
-                  <div style={{ textAlign: 'right', color: 'var(--muted)', fontSize: '0.9rem' }}>
-                    <div>{b.power} W</div>
-                    <div>{b.frequencies.join(', ')} kHz</div>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </aside>
