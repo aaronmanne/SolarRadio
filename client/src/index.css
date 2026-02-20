@@ -311,7 +311,6 @@ input, button {
 }
 
 .muf-overlay {
-  mix-blend-mode: screen;
   pointer-events: none;
 }
 

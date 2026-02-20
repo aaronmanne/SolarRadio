@@ -83,7 +83,7 @@ export default function GreylineLayer({ color = '#2fb3e6', opacity = 0.28 }) {
     <Polygon
       positions={positions}
       pathOptions={{ color, weight: 1, opacity: 0.6, fillOpacity: opacity, fillColor: color }}
-      interactive
+      interactive={false}
     >
       <Tooltip direction="top" sticky offset={[0, -8]} opacity={0.95} className="greyline-tooltip">
         <div style={tooltipStyle}>

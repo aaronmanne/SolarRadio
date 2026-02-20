@@ -33,8 +33,8 @@ function App() {
   const [error, setError] = useState('');
   const [selectedBand, setSelectedBand] = useState('20');
   const [showGreyline, setShowGreyline] = useState(true);
-  const [showMuf, setShowMuf] = useState(true);
-  const [mufOpacity, setMufOpacity] = useState(0.55);
+  const [showMuf, setShowMuf] = useState(false);
+  const [mufOpacity, setMufOpacity] = useState(0.45);
   const [showPsk, setShowPsk] = useState(false);
   const [pskData, setPskData] = useState([]);
   const [pskMode, setPskMode] = useState('ALL');
@@ -169,6 +169,7 @@ function App() {
             minZoom={2}
             worldCopyJump
             zoomControl={false}
+            scrollWheelZoom={false}
             whenCreated={(map) => {
               map.on('click', handleMapClick);
             }}
@@ -196,11 +197,11 @@ function App() {
               />
             )}
             {showPsk && <PskOverlay data={pskData} isReception={pskScope === 'reception'} />}
-             {beacons.map((b, idx) => {
-                const isActive = activeBeacon?.index === idx;
-                return (
-                  <CircleMarker
-                    key={b.call}
+            {beacons.map((b, idx) => {
+              const isActive = activeBeacon?.index === idx;
+              return (
+                <CircleMarker
+                  key={b.call}
                   center={[b.lat, b.lng]}
                   radius={isActive ? 10 : 6}
                   pathOptions={{
@@ -209,20 +210,20 @@ function App() {
                     fillOpacity: isActive ? 0.8 : 0.6,
                   }}
                 >
-                   <Tooltip>
-                     <div>
-                       <strong>{b.call}</strong>
-                       <div>{b.locator}</div>
-                       <div>{b.power}W</div>
-                       <div>{b.frequencies.join(', ')} kHz</div>
-                       {isActive && activeBeacon?.band && (
-                         <div style={{ color: '#5ad0ff' }}>Active on {activeBeacon.band} ({activeBeacon.frequencyKHz} kHz)</div>
-                       )}
-                     </div>
-                   </Tooltip>
-                 </CircleMarker>
-               );
-             })}
+                  <Tooltip>
+                    <div>
+                      <strong>{b.call}</strong>
+                      <div>{b.locator}</div>
+                      <div>{b.power}W</div>
+                      <div>{b.frequencies.join(', ')} kHz</div>
+                      {isActive && activeBeacon?.band && (
+                        <div style={{ color: '#5ad0ff' }}>Active on {activeBeacon.band} ({activeBeacon.frequencyKHz} kHz)</div>
+                      )}
+                    </div>
+                  </Tooltip>
+                </CircleMarker>
+              );
+            })}
           </MapContainer>
         </div>
         <aside className="panel">

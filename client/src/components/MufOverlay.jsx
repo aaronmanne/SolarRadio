@@ -9,7 +9,15 @@ const WORLD_BOUNDS = [
 ];
 
 export default function MufOverlay({ url, opacity }) {
-  return <ImageOverlay url={url} bounds={WORLD_BOUNDS} opacity={opacity} className="muf-overlay" />;
+  return (
+    <ImageOverlay
+      url={url}
+      bounds={WORLD_BOUNDS}
+      opacity={opacity}
+      className="muf-overlay"
+      interactive={false}
+    />
+  );
 }
 
 MufOverlay.propTypes = {
