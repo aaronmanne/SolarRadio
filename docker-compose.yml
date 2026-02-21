@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: solar_radio
+      POSTGRES_USER: solar_radio
+      POSTGRES_PASSWORD: solar_radio_pw
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U solar_radio"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "5432:5432"
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    restart: always
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgres://solar_radio:solar_radio_pw@db:5432/solar_radio
+      PORT: 3001
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3001:3001"
+  client:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+      args:
+        - VITE_SOCKET_URL
+    restart: always
+    depends_on:
+      - server
+    ports:
+      - "8080:80"
+volumes:
+  db_data:

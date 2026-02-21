@@ -23,6 +23,11 @@ export function greatCircle(lat1, lon1, lat2, lon2, numPoints = 64) {
         Math.cos(φ1) * Math.cos(φ2) * Math.sin((λ2 - λ1) / 2) ** 2
     )
   );
+
+  if (Math.abs(d) < 1e-9) {
+    return [[lat1, lon1], [lat2, lon2]];
+  }
+
   const points = [];
   for (let i = 0; i <= numPoints; i += 1) {
     const f = i / numPoints;

@@ -42,10 +42,62 @@ input, button {
 
 .app-shell {
   display: grid;
-  grid-template-columns: 1fr 380px;
+  grid-template-columns: 1fr 760px;
   grid-template-rows: auto 1fr;
   min-height: 100vh;
   background: var(--bg);
+}
+
+.top-bar {
+  grid-column: 1 / span 2;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+/* ... existing styles ... */
+
+.layout {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 760px;
+  grid-template-rows: 1fr;
+  min-height: calc(100vh - 64px);
+}
+
+/* ... existing styles ... */
+
+.panel {
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: hidden; /* Changed from auto to hidden to allow columns to scroll */
+}
+
+.panel-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  height: 100%;
+  min-height: 0; /* Important for nested grid scrolling */
+}
+
+.panel-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+  padding-right: 4px; /* Space for scrollbar */
 }
 
 .top-bar {
@@ -101,8 +153,9 @@ input, button {
 }
 
 .layout {
+  grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: 1fr 380px;
+  grid-template-columns: 1fr 760px;
   grid-template-rows: 1fr;
   min-height: calc(100vh - 64px);
 }
@@ -158,7 +211,23 @@ input, button {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  overflow-y: hidden;
+}
+
+.panel-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  height: 100%;
+  min-height: 0;
+}
+
+.panel-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   overflow-y: auto;
+  padding-right: 4px;
 }
 
 .overlay-card {
@@ -353,6 +422,54 @@ input, button {
   pointer-events: none;
 }
 
+.overlay-pane .leaflet-tooltip,
+.overlay-pane .leaflet-interactive,
+.overlay-pane * {
+  pointer-events: none !important;
+}
+
+.propagation-heatmap-pane {
+  pointer-events: none;
+  z-index: 450;
+}
+
+.propagation-canvas-layer {
+  pointer-events: none;
+  background: transparent;
+  position: absolute;
+}
+
+.heatmap-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 6px 12px;
+}
+
+.heatmap-legend .legend-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.overlay-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: rgba(18, 26, 42, 0.9);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 10px;
+  color: var(--text);
+  box-shadow: var(--shadow);
+  z-index: 1200;
+  pointer-events: none;
+}
+
+.overlay-badge.error {
+  color: var(--error);
+  border-color: rgba(255, 107, 107, 0.5);
+}
+
 .active-beacon-card {
   display: flex;
   justify-content: space-between;
@@ -364,15 +481,27 @@ input, button {
   box-shadow: var(--shadow);
 }
 
-.active-beacon-marker path {
-  animation: pulse 1.2s ease-in-out infinite;
-  transform-origin: center;
+.beacon-marker {
+  transition: all 0.3s ease;
 }
 
-@keyframes pulse {
-  0% { transform: scale(1); opacity: 0.9; }
-  50% { transform: scale(1.25); opacity: 0.6; }
-  100% { transform: scale(1); opacity: 0.9; }
+.beacon-marker.dimmed {
+  opacity: 0.4;
+  stroke: #445566 !important;
+  fill: #1a2233 !important;
+}
+
+.beacon-pulse {
+  animation: beacon-pulse 1.5s ease-in-out infinite;
+  transform-origin: center;
+  stroke: #5ad0ff;
+  fill: #5ad0ff;
+}
+
+@keyframes beacon-pulse {
+  0% { transform: scale(1); opacity: 1; stroke-width: 3px; }
+  50% { transform: scale(1.4); opacity: 0.3; stroke-width: 1px; }
+  100% { transform: scale(1); opacity: 1; stroke-width: 3px; }
 }
 
 .greyline-tooltip .leaflet-tooltip {

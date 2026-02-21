@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Polygon, Tooltip } from 'react-leaflet';
+import { Polygon } from 'react-leaflet';
 
 // Compute greyline terminator polygon (night region) for current time
 // based on simplified solar position calculation.
@@ -60,13 +60,6 @@ function computeNightPolygon(steps = 720) {
   return { polygon, subSolarLat, subSolarLon };
 }
 
-const tooltipStyle = {
-  background: 'rgba(11, 18, 33, 0.9)',
-  color: '#e6edf3',
-  borderRadius: '8px',
-  border: '1px solid rgba(255,255,255,0.08)',
-};
-
 export default function GreylineLayer({ color = '#2fb3e6', opacity = 0.28 }) {
   const [{ polygon }, setData] = useState(() => computeNightPolygon());
 
@@ -84,14 +77,7 @@ export default function GreylineLayer({ color = '#2fb3e6', opacity = 0.28 }) {
       positions={positions}
       pathOptions={{ color, weight: 1, opacity: 0.6, fillOpacity: opacity, fillColor: color }}
       interactive={false}
-    >
-      <Tooltip direction="top" sticky offset={[0, -8]} opacity={0.95} className="greyline-tooltip">
-        <div style={tooltipStyle}>
-          <strong>Greyline</strong>
-          <div>Night region updated every minute</div>
-        </div>
-      </Tooltip>
-    </Polygon>
+    />
   );
 }
 

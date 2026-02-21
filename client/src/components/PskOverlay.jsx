@@ -11,16 +11,16 @@ function colorForIntensity(intensity = 0) {
 export default function PskOverlay({ data, isReception }) {
   if (!data || !data.length) return null;
   return (
-    <LayerGroup>
+    <LayerGroup pane="overlay-pane">
       {data.map((p) => (
         <CircleMarker
           key={`${p.lat},${p.lon}`}
           center={[p.lat, p.lon]}
-          radius={Math.max(4, Math.min(12, 4 + p.intensity * 12))}
+          radius={Math.max(4, Math.min(12, 4 + (p.intensity || 0) * 12))}
           pathOptions={{
             color: colorForIntensity(p.intensity),
             fillColor: colorForIntensity(p.intensity),
-            fillOpacity: 0.55 + p.intensity * 0.35,
+            fillOpacity: 0.55 + (p.intensity || 0) * 0.35,
             weight: 1,
           }}
         >
@@ -28,7 +28,7 @@ export default function PskOverlay({ data, isReception }) {
             <div style={{ minWidth: 140 }}>
               <strong>{isReception ? 'Receiver' : 'Activity'}</strong>
               <div>Count: {p.count}</div>
-              {p.latest ? <div>Last: {new Date(p.latest * 1000).toUTCString()}</div> : null}
+              {p.latest ? <div>Last: {new Date((p.latest || 0) * 1000).toUTCString()}</div> : null}
             </div>
           </Tooltip>
         </CircleMarker>
